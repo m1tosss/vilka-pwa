@@ -99,7 +99,10 @@ export function Dish({
   return (
     <>
       <div className="cover">
-        <img src={"/food/" + r.id + ".webp"} alt={r.title} />
+        <img
+          src={import.meta.env.BASE_URL + "food/" + r.id + ".webp"}
+          alt={r.title}
+        />
         <Like id={r.id} />
       </div>
       <div className="pad">
@@ -246,7 +249,7 @@ function MealCard({
         <div className="photo">
           <img
             alt=""
-            src={"/food/" + r.id + ".webp"}
+            src={import.meta.env.BASE_URL + "food/" + r.id + ".webp"}
             loading={index === undefined ? "lazy" : "eager"}
           />
         </div>
@@ -670,7 +673,7 @@ export function Menu() {
               К покупкам <ArrowRight size={19} />
             </span>
           </div>
-          <img src="/bag.svg" alt="" />
+          <img src={import.meta.env.BASE_URL + "bag.svg"} alt="" />
         </button>
       </div>
     </>

@@ -1,3 +1,4 @@
+import { localOnly } from "./api";
 import { useState, useSyncExternalStore } from "react";
 import { Smartphone, ChevronRight, ExternalLink, Check } from "lucide-react";
 
@@ -73,15 +74,16 @@ export function Install() {
           </p>
           <a
             className="btn full"
-            href="/"
+            href={import.meta.env.BASE_URL}
             target="_blank"
             rel="noopener noreferrer"
           >
             Открыть отдельно <ExternalLink size={16} />
           </a>
           <p className="hint">
-            Гостевой план из этого окна может остаться в нём. Для переноса
-            сохраните план в профиле и войдите в него в приложении.
+            {localOnly
+              ? "Откройте приложение в том браузере, где планируете хранить данные."
+              : "Гостевой план из этого окна может остаться в нём. Для переноса сохраните план в профиле и войдите в него в приложении."}
           </p>
         </>
       )}

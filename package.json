@@ -10,7 +10,9 @@
     "serve": "python -m uvicorn server.main:app --host 0.0.0.0 --port 3000 --no-access-log",
     "test:browser": "python -m tests.run_browser",
     "observe": "node scripts/observe.mjs",
-    "test:preview": "python -m tests.run_browser --preview"
+    "test:preview": "python -m tests.run_browser --preview",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base /vilka-pwa/ --outDir dist-pages/vilka-pwa && python -m scripts.export_catalog dist-pages/vilka-pwa/catalog.json && node generate-sw.mjs dist-pages/vilka-pwa",
+    "test:pages": "node tests/pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",

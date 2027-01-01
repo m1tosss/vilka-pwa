@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useApp } from "./store";
 import { Stepper } from "./ui";
-import { api, type Account } from "./api";
+import { api, localOnly, type Account } from "./api";
 import { lower } from "./model";
 export function Location() {
   const { open, db } = useApp();
@@ -168,7 +168,9 @@ export function Profile() {
       <h2>Профиль</h2>
       <div className="userBox row between">
         <div>
-          <b>{acc?.login || "Гостевой режим"}</b>
+          <b>
+            {localOnly ? "Локальный профиль" : acc?.login || "Гостевой режим"}
+          </b>
           <small>
             {acc
               ? saving
@@ -176,10 +178,12 @@ export function Profile() {
                 : error
                   ? "Ошибка синхронизации"
                   : "Данные сохранены на сервере"
-              : "Данные хранятся в этом браузере"}
+              : localOnly
+                ? "Меню, покупки и расходы хранятся только в этом браузере. Синхронизации между устройствами нет."
+                : "Данные хранятся в этом браузере"}
           </small>
         </div>
-        {acc ? (
+        {localOnly ? null : acc ? (
           <button
             className="btn"
             disabled={saving || !!error}

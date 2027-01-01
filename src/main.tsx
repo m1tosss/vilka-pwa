@@ -37,7 +37,7 @@ function App({ initial }: { initial: Awaited<ReturnType<typeof boot>> }) {
       <header>
         <div className="container top">
           <button className="brand" onClick={() => go(0)}>
-            <img alt="" src="/fork.svg" />
+            <img alt="" src={import.meta.env.BASE_URL + "fork.svg"} />
             Вилка
           </button>
           <nav>
@@ -117,7 +117,11 @@ function Start() {
   if (!initial)
     return (
       <div className="load">
-        <img src="/fork.svg" width="56" alt="Вилка" />
+        <img
+          src={import.meta.env.BASE_URL + "fork.svg"}
+          width="56"
+          alt="Вилка"
+        />
         {err ? (
           <>
             <p>{err}</p>
@@ -135,5 +139,5 @@ function Start() {
 createRoot(document.getElementById("root")!).render(<Start />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
-    .register("/sw.js")
+    .register(import.meta.env.BASE_URL + "sw.js")
     .catch(() => console.warn("Офлайн-кэш недоступен"));
