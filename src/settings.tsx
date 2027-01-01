@@ -1,10 +1,10 @@
+import { Install } from "./install";
 import { useState, type FormEvent } from "react";
 import {
   LogOut,
   LogIn,
   Moon,
   Sun,
-  Smartphone,
   Check,
   MapPin,
   ArrowLeft,
@@ -206,18 +206,7 @@ export function Profile() {
         Омск
         <ChevronRight />
       </button>
-      <details>
-        <summary className="setting">
-          <Smartphone />
-          Как установить
-          <ChevronRight />
-        </summary>
-        <p>
-          Откройте приложение в Safari на iPhone и нажмите «Поделиться» → «На
-          экран Домой». В Chrome на Android откройте меню ⋮ и выберите
-          «Установить приложение» или «Добавить на главный экран».
-        </p>
-      </details>
+      <Install />
       <form onSubmit={apply}>
         <div className="line">
           <b>Человек в семье</b>

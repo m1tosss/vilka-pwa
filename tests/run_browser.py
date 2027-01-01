@@ -3,6 +3,7 @@
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -17,6 +18,13 @@ def run():
         port = sock.getsockname()[1]
         os.environ["DATABASE_URL"] = "sqlite:///" + folder + "/browser.sqlite"
         os.environ["VILKA_INBOX"] = str(Path(folder) / "inbox")
+        preview = "--preview" in sys.argv
+        script = "tests/preview.mjs" if preview else "tests/browser.mjs"
+        if preview:
+            os.environ["CODEX_PREVIEW_HOST"] = "fixture--3000--preview.chatgpt.site"
+        else:
+            os.environ.pop("CODEX_PREVIEW_HOST", None)
+        os.environ["VILKA_TEST_PROFILE"] = str(Path(folder) / "browser")
         server = uvicorn.Server(
             uvicorn.Config("server.main:app", log_level="warning", access_log=False)
         )
@@ -34,7 +42,7 @@ def run():
             else:
                 raise TimeoutError("Test server did not start")
             subprocess.run(
-                ["node", "tests/browser.mjs"],
+                ["node", script],
                 check=True,
                 env={**os.environ, "VILKA_TEST_PORT": str(port)},
                 timeout=150,

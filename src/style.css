@@ -1991,3 +1991,17 @@ del {
 .historySource:hover {
   color: var(--accent);
 }
+.installHelp[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.installHelp p {
+  font-size: 14px;
+}
+.installHelp .hint {
+  font-size: 13px;
+}
+.installHelp a.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

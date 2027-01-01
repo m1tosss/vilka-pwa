@@ -9,7 +9,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "serve": "python -m uvicorn server.main:app --host 0.0.0.0 --port 3000 --no-access-log",
     "test:browser": "python -m tests.run_browser",
-    "observe": "node scripts/observe.mjs"
+    "observe": "node scripts/observe.mjs",
+    "test:preview": "python -m tests.run_browser --preview"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",

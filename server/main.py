@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import secrets
 import threading
 import time
@@ -39,6 +40,31 @@ hits = defaultdict(deque)
 lock = threading.Lock()
 
 
+def cloud_preview():
+    # Opt in at launch. Never grant embedding based on an incoming Host/Referer.
+    return os.environ.get("CODEX_PREVIEW_HOST", "").endswith("--preview.chatgpt.site")
+
+
+def session_cookie(res: Response, req: Request, token: str | None):
+    preview = cloud_preview()
+    secure = (
+        preview
+        or req.url.hostname not in ["localhost", "127.0.0.1", "testserver"]
+        or req.url.scheme == "https"
+    )
+    res.set_cookie(
+        "vilka_sid",
+        token or "",
+        max_age=14 * 86400 if token else 0,
+        secure=secure,
+        httponly=True,
+        samesite="none" if preview else "lax",
+    )
+    if preview:
+        # Python 3.12 does not support the partitioned= cookie argument yet.
+        res.headers["set-cookie"] += "; Partitioned"
+
+
 def check_limit(key, max_count):
     now = time.monotonic()
     with lock:
@@ -74,8 +100,14 @@ async def guard(req: Request, call_next):
             if not length.isdecimal() or int(length) > 500000:
                 return JSONResponse({"detail": "Слишком много данных"}, 413)
     response = await call_next(req)
+    parents = "'self'"
+    if cloud_preview() and not path.startswith("/api/"):
+        parents += (
+            " https://chatgpt.com https://chat.openai.com https://codex.openai.com app:"
+        )
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+        "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+        f"frame-ancestors {parents}; object-src 'none'; base-uri 'none'; form-action 'self'"
     )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -224,18 +256,7 @@ def authenticate(auth: Auth, req: Request, res: Response):
                 expires=int(time.time()) + 14 * 86400,
             )
         )
-    secure = (
-        req.url.hostname not in ["localhost", "127.0.0.1", "testserver"]
-        or req.url.scheme == "https"
-    )
-    res.set_cookie(
-        "vilka_sid",
-        token,
-        max_age=14 * 86400,
-        secure=secure,
-        httponly=True,
-        samesite="lax",
-    )
+    session_cookie(res, req, token)
     return info(row)
 
 
@@ -247,7 +268,7 @@ def logout(req: Request, res: Response):
                 sessions.c.digest == digest(req.cookies.get("vilka_sid", ""))
             )
         )
-    res.delete_cookie("vilka_sid")
+    session_cookie(res, req, None)
     return {"ok": True}
 
 

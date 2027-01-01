@@ -147,3 +147,27 @@ def test_ambiguous_source_rejected():
             },
             {},
         )
+
+
+def test_embedding_is_only_enabled_by_preview_launcher(client, monkeypatch):
+    header = "content-security-policy"
+    monkeypatch.delenv("CODEX_PREVIEW_HOST", raising=False)
+    response = client.get("/", headers={"host": "test--3000--preview.chatgpt.site"})
+    assert "frame-ancestors 'self';" in response.headers[header]
+    monkeypatch.setenv("CODEX_PREVIEW_HOST", "test--3000--preview.chatgpt.site")
+    policy = client.get("/").headers[header]
+    assert "frame-ancestors 'self' https://chatgpt.com " in policy
+    assert "object-src 'none'" in policy and "*" not in policy
+    assert "frame-ancestors 'self';" in client.get("/api/me").headers[header]
+    account = {"login": "qa_preview", "password": os.urandom(18).hex()}
+    with TestClient(
+        app, base_url="https://testserver", headers={"X-Vilka": "1"}
+    ) as tls:
+        created = tls.post("/api/register", json=account)
+        assert created.status_code == 200
+        assert tls.get("/api/me").json()["login"] == account["login"]
+        logged_out = tls.post("/api/logout", json={})
+        for result in (created, logged_out):
+            for flag in ("HttpOnly", "Secure", "SameSite=none", "Partitioned"):
+                assert flag in result.headers["set-cookie"]
+        assert tls.get("/api/me").json() is None
