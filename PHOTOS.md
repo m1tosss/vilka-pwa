@@ -1,0 +1,20 @@
+# Фотографии блюд
+Снимки с Unsplash. Условия использования https://unsplash.com/license. Локальные копии сжаты для офлайн-доступа. Фотографии иллюстративные.
+- oats https://images.unsplash.com/photo-1517673400267-0251440c45dc
+- berry https://images.unsplash.com/photo-1506084868230-bb9d95c24759
+- toast https://images.unsplash.com/photo-1541519227354-08fa5d50c44d
+- avo https://images.unsplash.com/photo-1525351484163-7529414344d8
+- yog https://images.unsplash.com/photo-1488477181946-6428a0291777
+- chicken https://images.unsplash.com/photo-1546069901-ba9599a7e63c
+- chic https://images.unsplash.com/photo-1604908176997-125f25cc6f3d
+- filet https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2
+- bowl https://images.unsplash.com/photo-1512621776951-a57141f2eefd
+- paste https://images.unsplash.com/photo-1473093295043-cdd812d0e601
+- pesto https://images.unsplash.com/photo-1551183053-bf91a1d81141
+- soup https://images.unsplash.com/photo-1547592166-23ac45744acd
+- rice https://images.unsplash.com/photo-1603133872878-684f208fb84b
+- salad2 https://images.unsplash.com/photo-1550304943-4f24f54ddde9
+- eggs https://images.unsplash.com/photo-1494597564530-871f2b93ac55
+- dessert https://images.unsplash.com/photo-1490645935967-10de6ba17061
+- pasta https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9
+- tomato https://images.unsplash.com/photo-1547592180-85f173990554
