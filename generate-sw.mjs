@@ -1,6 +1,16 @@
-import {readdirSync,writeFileSync} from "node:fs"
-const files=['/',...readdirSync('dist',{recursive:true}).filter(x=>/\.(css|js|webp|svg|woff2|webmanifest|png)$/.test(x)&&x!=='sw.js').map(s=>'/'+s)]
-writeFileSync('dist/sw.js',`
+import { readdirSync, writeFileSync } from "node:fs";
+const files = [
+  "/",
+  ...readdirSync("dist", { recursive: true })
+    .filter(
+      (x) =>
+        /\.(css|js|webp|svg|woff2|webmanifest|png)$/.test(x) && x !== "sw.js",
+    )
+    .map((s) => "/" + s),
+];
+writeFileSync(
+  "dist/sw.js",
+  `
 const CACHE='vilka-${Date.now()}'
 const files=${JSON.stringify(files)}
 self.addEventListener('install', e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
@@ -11,4 +21,5 @@ self.addEventListener('fetch', e=>{
  if(e.request.mode==='navigate') e.respondWith(fetch(e.request).catch(()=>caches.match('/')))
  else if(files.includes(u.pathname))e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request)))
 })
-`)
+`,
+);

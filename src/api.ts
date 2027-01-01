@@ -1,19 +1,53 @@
-import type {Database,Plan} from './model'
-export type Account={login:string,rev:number,plan:Plan|null}
-export async function api<T>(url:string,body?:unknown,method=body?'POST':'GET'):Promise<T>{
- const res=await fetch('/api/'+url,{method,headers:{'Content-Type':'application/json','X-Vilka':'1'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(10000)})
- if(!res.ok){
-  const r=await res.json().catch(()=>({}))
-  throw new Error(typeof r.detail==='string'?r.detail:'Проверьте введённые данные и повторите попытку')
- }
- return res.json()
+import type { Database, Plan } from "./model";
+export type Account = { login: string; rev: number; plan: Plan | null };
+export async function api<T>(
+  url: string,
+  body?: unknown,
+  method = body ? "POST" : "GET",
+): Promise<T> {
+  const res = await fetch("/api/" + url, {
+    method,
+    headers: { "Content-Type": "application/json", "X-Vilka": "1" },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) {
+    const r = await res.json().catch(() => ({}));
+    throw new Error(
+      typeof r.detail === "string"
+        ? r.detail
+        : "Проверьте введённые данные и повторите попытку",
+    );
+  }
+  return res.json();
 }
-export function get<T>(key:string):T|null{try{return JSON.parse(localStorage.getItem('vilka:'+key)||'null')}catch{return null}}
-export function set(key:string,value:unknown){try{localStorage.setItem('vilka:'+key,JSON.stringify(value));return true}catch{return false}}
-export async function boot(){
- const [c,u]=await Promise.allSettled([api<Database>('catalog'),api<Account|null>('me')])
- if(c.status==='fulfilled')set('catalog',c.value)
- const catalog=c.status==='fulfilled'?c.value:get<Database>('catalog')
- if(!catalog)throw Error('Для первого запуска нужно подключение к интернету.')
- return {catalog,account:u.status==='fulfilled'?u.value:null,cached:c.status==='rejected'}
+export function get<T>(key: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem("vilka:" + key) || "null");
+  } catch {
+    return null;
+  }
+}
+export function set(key: string, value: unknown) {
+  try {
+    localStorage.setItem("vilka:" + key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+export async function boot() {
+  const [c, u] = await Promise.allSettled([
+    api<Database>("catalog"),
+    api<Account | null>("me"),
+  ]);
+  if (c.status === "fulfilled") set("catalog", c.value);
+  const catalog = c.status === "fulfilled" ? c.value : get<Database>("catalog");
+  if (!catalog)
+    throw Error("Для первого запуска нужно подключение к интернету.");
+  return {
+    catalog,
+    account: u.status === "fulfilled" ? u.value : null,
+    cached: c.status === "rejected",
+  };
 }
