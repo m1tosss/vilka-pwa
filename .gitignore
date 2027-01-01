@@ -8,3 +8,13 @@ __pycache__/
 .pytest_cache/
 inbox/
 *.local
+.ruff_cache/
+*.db
+*.db-*
+*.pem
+*.key
+*.p12
+backups/
+coverage/
+playwright-report/
+test-results/
